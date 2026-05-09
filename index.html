@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HBD MEISYA - ALDO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --pink-bg: #f9e2e9; 
+            --blue-bg: #e5f1fa; 
+            --pink-accent: #ff80ab;
+            --pink-border: #f8c2d1;
+            --gray-text: #666;
+            --black-text: #000000;
+        }
+
+        /* --- CSS PARTIKEL TAMBAHAN (TIDAK MENGUBAH ASLI) --- */
+        .heart-particle {
+            position: absolute;
+            color: rgba(255, 105, 180, 0.6);
+            pointer-events: none;
+            z-index: 15;
+            animation: floatUp 4s linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-10vh) translateX(var(--randomX)) rotate(360deg); opacity: 0; }
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            background-color: var(--pink-bg);
+            transition: background 0.5s ease;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .btn-back {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            color: #d81b60;
+            font-size: 12px;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 700;
+        }
+
+        /* --- HALAMAN 1 --- */
+        #p1 h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.8rem;
+            color: #d81b60;
+            margin-bottom: 5px;
+            letter-spacing: -2px;
+        }
+
+        #p1 p {
+            color: var(--gray-text);
+            font-size: 14px;
+            margin-top: 0;
+        }
+        
+        .btn-start {
+            background: white;
+            border: 2px solid var(--pink-border);
+            padding: 15px 40px;
+            border-radius: 50px;
+            color: var(--pink-accent);
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        /* --- HALAMAN 2 (GAME) --- */
+        #p2 {
+            background-color: var(--blue-bg);
+        }
+
+        .game-header {
+            position: absolute;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .score-box {
+            background: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 2px solid var(--pink-accent);
+            color: var(--black-text);
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .instruction-text {
+            font-size: 11px;
+            font-weight: 800;
+            color: #888;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 45px;
+            cursor: pointer;
+            z-index: 5;
+            transition: top 3.5s linear;
+        }
+
+        .arrow-bullet {
+            position: absolute;
+            width: 4px;
+            height: 60px;
+            background: #795548;
+            z-index: 4;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+
+        .arrow-bullet::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: -7px;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-bottom: 18px solid #795548;
+        }
+
+        .shards {
+            position: absolute;
+            pointer-events: none;
+            z-index: 6;
+            font-size: 14px;
+            animation: boom 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes boom {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(0) rotate(var(--r)); opacity: 0; }
+        }
+
+        .gift-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gift-modal {
+            background: white;
+            width: 85%;
+            max-width: 350px;
+            padding: 40px 20px;
+            border-radius: 25px;
+            text-align: center;
+            border: 8px solid #f8c2d1;
+        }
+
+        /* --- HALAMAN 3 (LOADING) --- */
+        #p3 {
+            background-color: var(--blue-bg);
+        }
+
+        .bar-outer {
+            width: 250px;
+            height: 14px;
+            background: #fff;
+            border-radius: 20px;
+            position: relative;
+            border: 2px solid #f8c2d1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .bar-inner {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff80ab, #f48fb1);
+            border-radius: 20px;
+            transition: width 0.1s linear;
+        }
+
+        .loading-heart-container {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            transition: left 0.1s linear;
+        }
+
+        /* --- HALAMAN 4 (DASHBOARD) --- */
+        #p4 {
+            background-color: #fdfdfd;
+            position: relative;
+        }
+
+        .flower-bg-samar {
+            position: absolute;
+            width: 350px;
+            height: auto;
+            opacity: 0.15;
+            z-index: 1;
+            pointer-events: none;
+            filter: grayscale(30%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .ribbon-emoji {
+            position: absolute;
+            width: 45px; 
+            height: auto;
+            z-index: 20;
+        }
+
+        .r-tl { top: 10px; left: 10px; transform: rotate(-15deg); }
+        .r-tr { top: 10px; right: 10px; transform: rotate(15deg); }
+        .r-bl { bottom: 10px; left: 10px; transform: rotate(15deg); }
+        .r-br { bottom: 10px; right: 10px; transform: rotate(-15deg); }
+
+        .notif-miruchy {
+            background: white;
+            border-radius: 15px;
+            padding: 12px 25px;
+            border-left: 5px solid #d81b60;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            text-align: left;
+            width: 80%;
+            z-index: 5;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 35px;
+            z-index: 5;
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            position: relative;
+            border: 1px solid #eee;
+        }
+
+        .polaroid-frame img.main-photo {
+            width: 190px;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+            border-radius: 2px;
+            background: #eee;
+        }
+
+        .polaroid-frame p {
+            margin: 15px 0 0 0;
+            font-family: 'Dancing Script', cursive;
+            font-size: 18px;
+            color: #d81b60;
+            text-align: center;
+        }
+
+        .sakura-decor {
+            position: absolute;
+            width: 65px; 
+            top: -20px; 
+            left: -25px;
+            transform: rotate(-20deg); 
+            z-index: 25;
+        }
+
+        .mail-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mail-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .pixel-envelope {
+            width: 65px;
+            image-rendering: pixelated;
+        }
+
+        .ribbon-mail {
+            position: absolute;
+            width: 25px;
+            top: -8px;
+            right: -8px;
+            transform: rotate(15deg);
+            z-index: 30;
+        }
+
+        .modal-wrap {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .paper-content {
+            background: #fff;
+            width: 88%;
+            max-height: 80%;
+            padding: 35px 25px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow-y: auto;
+            position: relative;
+            transition: background 0.4s ease;
+        }
+
+        .paper-pink { background-color: #fff0f5; border: 4px solid #ffb6c1; }
+        .paper-yellow { background-color: #fffde7; border: 4px solid #fff59d; }
+        .paper-blue { background-color: #e3f2fd; border: 4px solid #90caf9; }
+
+        .ribbon-inside-paper {
+            position: absolute;
+            width: 50px;
+            top: -10px;
+            left: -10px;
+            transform: rotate(-15deg);
+            z-index: 40;
+        }
+
+        .starlight-card {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+            border: 2px solid #eab308;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .starlight-img {
+            width: 100%;
+            max-width: 180px;
+            height: auto;
+            border-radius: 10px;
+            border: 2px solid #eab308;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .claim-btn {
+            background: #fbc02d;
+            color: #311b92;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+    </style>
+</head>
+<body onclick="playClick()">
+
+    <audio id="lagu" loop><source src="sempurna.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxClick"><source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxShoot"><source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxHit"><source src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxPaper"><source src="https://assets.mixkit.co/active_storage/sfx/1471/1471-preview.mp3" type="audio/mpeg"></audio>
+
+    <div id="particle-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;"></div>
+
+    <button id="globalBack" class="btn-back" style="display:none;" onclick="goBack();">
+        <span>←</span> Back
+    </button>
+
+    <div id="p1" class="page active">
+        <h1 class="animate__animated animate__heartBeat animate__infinite">Hi, Meisya!</h1>
+        <p>Turn on the music first 🎵</p>
+        <button class="btn-start" onclick="toGame()">Start Mission ❤️</button>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="game-header">
+            <div class="score-box">🏹 Collected: <span id="val">0</span> / 15</div>
+            <div class="instruction-text">TAP TO SHOOT THE HEART!</div>
+        </div>
+        <div id="game-area" style="width: 100%; height: 100%; position: relative;"></div>
+    </div>
+
+    <div class="gift-overlay" id="giftModal">
+        <div class="gift-modal animate__animated animate__zoomIn">
+            <h2 style="font-family: 'Dancing Script'; color: #ff80ab; font-size: 2.8rem; margin: 0;">Age 15!</h2>
+            <p style="font-weight: 800; color: #555; margin: 15px 0;">Semua hati terkumpul! Ada sesuatu buat kamu ❤️</p>
+            <button class="btn-start" onclick="closeGift()">Buka Dashboard</button>
+        </div>
+    </div>
+
+    <div id="p3" class="page">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+            <div class="bar-outer">
+                <div class="bar-inner" id="progress"></div>
+                <div class="loading-heart-container" id="heartContainer">
+                    <div class="heart-icon" style="font-size: 24px;">❤️</div>
+                </div>
+            </div>
+            <div id="loadingStatus" style="font-size: 13px; font-weight: 600; margin-top: 15px;">Sending love to Meisya...</div>
+        </div>
+    </div>
+
+    <div id="p4" class="page">
+        <img src="bunga.png" class="flower-bg-samar">
+        <img src="pita2.png" class="ribbon-emoji r-tl">
+        <img src="pita2.png" class="ribbon-emoji r-tr">
+        <img src="pita2.png" class="ribbon-emoji r-bl">
+        <img src="pita2.png" class="ribbon-emoji r-br">
+
+        <div class="notif-miruchy animate__animated animate__fadeInDown">
+            <b style="color: #d81b60; font-size: 13px;">new notification from aldo</b><br>
+            <span style="color: #888; font-size: 11px;">happy birthday Meisya! <3</span>
+        </div>
+
+        <div class="main-layout">
+            <div class="polaroid-frame animate__animated animate__fadeInLeft">
+                <img src="foto.png" class="main-photo" alt="Meisya">
+                <p>my birthday girl <3</p>
+                <img src="pita.png" class="sakura-decor">
+            </div>
+
+            <div class="mail-column">
+                <div class="mail-link" onclick="openLetter(1)">
+                    <img src="pitap.png" class="ribbon-mail">
+                    <img src="surat1.png" class="pixel-envelope">
+                    <span style="font-size: 10px; font-weight: 800; margin-top: 5px; color: #d81b60;">SURAT 1</span>
+                </div>
+                <div class="mail-link" id="mailYellow" style="opacity:0; pointer-events:none;" onclick="openLetter(2)">
+                    <img src="pitak.png" class="ribbon-mail">
+                    <img src="surat2.png" class="pixel-envelope">
+                    <span style="font-size: 10px; font-weight: 800; margin-top: 5px; color: #fbc02d;">SURAT 2</span>
+                </div>
+                <div class="mail-link" id="mailBlue" style="opacity:0; pointer-events:none;" onclick="openLetter(3)">
+                    <img src="pitab.png" class="ribbon-mail">
+                    <img src="surat3.png" class="pixel-envelope">
+                    <span style="font-size: 10px; font-weight: 800; margin-top: 5px; color: #2196f3;">HADIAH!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-wrap" id="letterModal">
+        <div id="paper" class="paper-content animate__animated animate__zoomIn">
+            <img src="pitap.png" id="ribbonInside" class="ribbon-inside-paper">
+            <h2 id="ltitle" style="font-family: 'Dancing Script'; color: #d81b60; font-size: 2.2rem; margin-top: 0;"></h2>
+            <div id="lbody" style="white-space: pre-wrap; font-size: 14px; line-height: 1.8; color: #444; font-weight: 500; text-align: justify;"></div>
+            <div id="giftArea" style="display:none;">
+                <div class="starlight-card">
+                    <p style="font-size:10px; opacity:0.8; letter-spacing: 2px;">MLBB STARLIGHT MEMBER</p>
+                    <img src="starlight.png" class="starlight-img">
+                    <p style="font-size:16px; font-weight:bold; margin:5px 0;">Starlight Member Card</p>
+                    <a href="mobilelegends://" style="text-decoration:none;"><button class="claim-btn">KLAIM SEKARANG</button></a>
+                </div>
+                <p style="font-size: 11px; color: #888; margin-top: 15px; text-align: center; font-style: italic;">"I don't need a map in Land of Dawn as long as I have you as my support in life."</p>
+            </div>
+            <button id="btnTutup" class="btn-start" style="width: 100%; margin-top: 25px;" onclick="closeLetter()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let navHistory = ['p1'];
+        const song = document.getElementById('lagu');
+        const sfxClick = document.getElementById('sfxClick');
+        const sfxShoot = document.getElementById('sfxShoot');
+        const sfxHit = document.getElementById('sfxHit');
+        const sfxPaper = document.getElementById('sfxPaper');
+
+        sfxClick.volume = 0.2;
+        sfxShoot.volume = 0.3;
+        sfxHit.volume = 0.3;
+        sfxPaper.volume = 0.4;
+        song.volume = 1.0;
+
+        function playClick() { sfxClick.currentTime = 0; sfxClick.play(); }
+
+        // --- FUNGSI PARTIKEL GLOBAL ---
+        function createHeart() {
+            const container = document.getElementById('particle-container');
+            const heart = document.createElement('div');
+            const types = ['❤️', '💖', '🌸', '✨'];
+            heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+            heart.className = 'heart-particle';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.setProperty('--randomX', (Math.random() - 0.5) * 150 + 'px');
+            const duration = Math.random() * 3 + 3;
+            heart.style.animationDuration = duration + 's';
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), duration * 1000);
+        }
+        setInterval(createHeart, 500);
+
+        function toPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            navHistory.push(id);
+            document.getElementById('globalBack').style.display = (id === 'p1') ? 'none' : 'flex';
+        }
+
+        function goBack() {
+            playClick();
+            if (navHistory.length > 1) {
+                navHistory.pop();
+                let prevPage = navHistory.pop();
+                toPage(prevPage);
+                if (prevPage === 'p1') { score = 0; document.getElementById('val').innerText = 0; }
+            }
+        }
+
+        function toGame() {
+            playClick();
+            song.play().catch(e => console.log("Audio failed"));
+            toPage('p2');
+            spawnLoop();
+        }
+
+        function shootArrow(hObj, tx, ty) {
+            sfxShoot.currentTime = 0; sfxShoot.play();
+            const arrow = document.createElement('div');
+            arrow.className = 'arrow-bullet';
+            arrow.style.left = (tx + 20) + 'px'; 
+            arrow.style.top = '100vh';
+            document.getElementById('game-area').appendChild(arrow);
+            setTimeout(() => { arrow.style.top = (ty + 10) + 'px'; }, 10);
+            setTimeout(() => {
+                sfxHit.currentTime = 0; sfxHit.play();
+                explodeEffect(tx + 25, ty + 25);
+                score++;
+                document.getElementById('val').innerText = score;
+                hObj.style.display = 'none';
+                arrow.remove();
+                if (score === 15) { document.getElementById('giftModal').style.display = 'flex'; }
+            }, 250);
+        }
+
+        function spawnLoop() {
+            if (!document.getElementById('p2').classList.contains('active') || score >= 15) return;
+            const heart = document.createElement('div');
+            heart.className = 'falling-heart animate__animated animate__fadeInDown';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 80 + 10 + 'vw';
+            heart.style.top = '-50px';
+            document.getElementById('game-area').appendChild(heart);
+            setTimeout(() => { heart.style.top = '110vh'; }, 20);
+            heart.onclick = () => {
+                const pos = heart.getBoundingClientRect();
+                heart.style.pointerEvents = 'none';
+                shootArrow(heart, pos.left, pos.top);
+            };
+            setTimeout(spawnLoop, 850);
+        }
+
+        function closeGift() { playClick(); document.getElementById('giftModal').style.display = 'none'; runLoading(); }
+
+        function runLoading() {
+            toPage('p3');
+            let progress = 0;
+            const bar = document.getElementById('progress');
+            const heart = document.getElementById('heartContainer');
+            const timer = setInterval(() => {
+                progress += 1;
+                bar.style.width = progress + '%';
+                heart.style.left = progress + '%';
+                if (progress >= 100) { clearInterval(timer); setTimeout(() => toPage('p4'), 500); }
+            }, 60);
+        }
+
+        const msg1 = `Halo Meisya cantik,\n\nMakasih ya udah nemenin aku terus sampai detik ini. Makasih udah selalu sabar sama aku, makasih udah mau dengerin keluh kesah aku, dan makasih udah jadi orang yang paling support pas aku lagi di bawah.`;
+        const msg2 = `Di umur kamu yang sekarang, 15 tahun, aku doa semoga kamu panjang umur, sehat selalu, dan tetep jadi Meisya yang aku kenal—yang baik, yang lucu, dan yang selalu bikin aku kangen.\n\nAku punya sesuatu buat kamu Meisya, tapi kamu harus buka surat terakhir buat tahu itu apa. Siap?`;
+        const msg3 = `Oiya adek, maaf ya aku kasih kadonya sekarang. Kalau nunggu tanggal 29 nanti, keburu waktu Starlight bulan ini habis. Dan lagi, bulan depan skin-nya cowok, jadi aku mau kamu dapet skin cewek bulan ini aja biar makin cakep. Maaf ya hadiahnya dateng duluan dari tanggal ultah kamu.\n\nSemoga Starlight ini bikin kamu makin semangat push rank-nya! I Love You more than everything.`;
+
+        function openLetter(n) {
+            sfxPaper.currentTime = 0; sfxPaper.play();
+            const modal = document.getElementById('letterModal');
+            const paper = document.getElementById('paper');
+            const rib = document.getElementById('ribbonInside');
+            const btnTutup = document.getElementById('btnTutup');
+
+            document.getElementById('giftArea').style.display = 'none';
+            paper.classList.remove('paper-pink', 'paper-yellow', 'paper-blue');
+
+            if (n === 1) {
+                document.getElementById('ltitle').innerText = "Terima Kasih";
+                document.getElementById('lbody').innerText = msg1;
+                paper.classList.add('paper-pink'); rib.src = "pitap.png";
+                btnTutup.style.color = "#ff80ab"; btnTutup.style.borderColor = "#f8c2d1";
+                unlockMail('mailYellow');
+            } else if (n === 2) {
+                document.getElementById('ltitle').innerText = "2011/MEI/29";
+                document.getElementById('lbody').innerText = msg2;
+                paper.classList.add('paper-yellow'); rib.src = "pitak.png";
+                btnTutup.style.color = "#fbc02d"; btnTutup.style.borderColor = "#fff59d";
+                unlockMail('mailBlue');
+            } else if (n === 3) {
+                document.getElementById('ltitle').innerText = "Happy Birthday!";
+                document.getElementById('lbody').innerText = msg3;
+                paper.classList.add('paper-blue'); rib.src = "pitab.png";
+                btnTutup.style.color = "#2196f3"; btnTutup.style.borderColor = "#90caf9";
+                document.getElementById('giftArea').style.display = 'block';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function unlockMail(id) {
+            const mail = document.getElementById(id);
+            mail.style.opacity = '1'; mail.style.pointerEvents = 'auto';
+            mail.classList.add('animate__animated', 'animate__bounceIn');
+        }
+
+        function closeLetter() { playClick(); document.getElementById('letterModal').style.display = 'none'; }
+        
+        function explodeEffect(x, y) {
+            const icons = ['🌸', '💖', '✨'];
+            for (let i = 0; i < 8; i++) {
+                const s = document.createElement('div');
+                s.className = 'shards';
+                s.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                s.style.left = x + 'px'; s.style.top = y + 'px';
+                s.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                s.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                s.style.setProperty('--r', '360deg');
+                document.getElementById('game-area').appendChild(s);
+                setTimeout(() => s.remove(), 700);
+            }
+        }
+    </script>
+</body>
+</html>
